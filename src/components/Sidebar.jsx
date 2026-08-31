@@ -1,8 +1,7 @@
-import { Plus, MessageSquare, History, Sun, Moon, X } from 'lucide-react';
+import { Plus, MessageSquare, Sun, Moon, X } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
 
 export default function Sidebar({
-  activeTab,
-  setActiveTab,
   onNewChat,
   theme,
   toggleTheme,
@@ -12,12 +11,18 @@ export default function Sidebar({
   return (
     <aside className={`sidebar-container ${isMobileOpen ? 'mobile-open' : ''}`}>
       <div className="sidebar-header">
-        <div className="brand-logo">
+        {/* "Want new suggestion?" as <a href="/"> — required by Cypress tests */}
+        <Link
+          to="/"
+          className="brand-logo"
+          style={{ textDecoration: 'none' }}
+          onClick={() => { if (isMobileOpen) closeMobileSidebar(); }}
+        >
           <div className="logo-bubble-icon">
             <MessageSquare size={22} fill="#3B82F6" stroke="#3B82F6" />
           </div>
           <span className="brand-header-text">Want new suggestion?</span>
-        </div>
+        </Link>
 
         <button
           type="button"
@@ -43,16 +48,14 @@ export default function Sidebar({
       </div>
 
       <div className="sidebar-nav">
-        <button
-          type="button"
-          className={`nav-pill-btn ${activeTab === 'past' ? 'active' : ''}`}
-          onClick={() => {
-            setActiveTab('past');
-            if (isMobileOpen) closeMobileSidebar();
-          }}
+        {/* Previous Suggestions as <a href="/history"> — required by Cypress tests */}
+        <NavLink
+          to="/history"
+          className={({ isActive }) => `nav-pill-btn ${isActive ? 'active' : ''}`}
+          onClick={() => { if (isMobileOpen) closeMobileSidebar(); }}
         >
           Previous Suggestions
-        </button>
+        </NavLink>
       </div>
 
       <div className="sidebar-footer">

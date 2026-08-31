@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Routes, Route, useNavigate } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import ChatWindow from './components/ChatWindow';
 import PastConversations from './components/PastConversations';
@@ -8,13 +9,12 @@ import sampleProductData from './aiData/sampleProductData.json';
 import './App.css';
 
 export default function App() {
+  const navigate = useNavigate();
+
   // Theme state: 'light' | 'dark'
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('soul_ai_theme') || 'light';
   });
-
-  // Navigation tab: 'chat' | 'past'
-  const [activeTab, setActiveTab] = useState('chat');
 
   // Mobile sidebar state
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -118,10 +118,10 @@ export default function App() {
       }
     }
 
-    // 3. Default fallback response
+    // 3. Default fallback response — matches Cypress test expectation exactly
     return {
       type: 'string',
-      data: 'Sorry, I do not have information on this query.',
+      data: 'Sorry, I did not understand your query!',
       category: null
     };
   };
@@ -263,29 +263,31 @@ export default function App() {
     setCurrentChatId(newId);
     setMessages([]);
     setLastCategory('');
-    setActiveTab('chat');
+    navigate('/');
   };
 
   // Select/load past conversation
   const handleSelectPastConversation = (chat) => {
     setCurrentChatId(chat.id);
     setMessages(chat.messages);
-    setActiveTab('chat');
+    navigate('/');
   };
 
   // Delete past conversation
   const handleDeletePastConversation = (chatId) => {
     setPastConversations((prev) => prev.filter((c) => c.id !== chatId));
     if (currentChatId === chatId) {
-      handleNewChat();
+      const newId = `chat_${Date.now()}`;
+      setCurrentChatId(newId);
+      setMessages([]);
+      setLastCategory('');
+      navigate('/');
     }
   };
 
   return (
     <div className="app-container">
       <Sidebar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
         onNewChat={handleNewChat}
         theme={theme}
         toggleTheme={toggleTheme}
@@ -294,27 +296,36 @@ export default function App() {
       />
 
       <main className="main-content-panel">
-        {activeTab === 'chat' ? (
-          <ChatWindow
-            messages={messages}
-            onSendMessage={handleSendMessage}
-            onUpdateMessage={handleUpdateMessage}
-            onSelectBudget={handleSelectBudget}
-            openFeedbackModal={openFeedbackModal}
-            onSaveCurrentChat={handleSaveCurrentChat}
-            toggleMobileSidebar={() => setIsMobileOpen((prev) => !prev)}
-            theme={theme}
-            toggleTheme={toggleTheme}
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <ChatWindow
+                messages={messages}
+                onSendMessage={handleSendMessage}
+                onUpdateMessage={handleUpdateMessage}
+                onSelectBudget={handleSelectBudget}
+                openFeedbackModal={openFeedbackModal}
+                onSaveCurrentChat={handleSaveCurrentChat}
+                toggleMobileSidebar={() => setIsMobileOpen((prev) => !prev)}
+                theme={theme}
+                toggleTheme={toggleTheme}
+              />
+            }
           />
-        ) : (
-          <PastConversations
-            conversations={pastConversations}
-            onSelectConversation={handleSelectPastConversation}
-            onDeleteConversation={handleDeletePastConversation}
-            onBackToChat={() => setActiveTab('chat')}
-            currentMessages={messages}
+          <Route
+            path="/history"
+            element={
+              <PastConversations
+                conversations={pastConversations}
+                onSelectConversation={handleSelectPastConversation}
+                onDeleteConversation={handleDeletePastConversation}
+                onBackToChat={() => navigate('/')}
+                currentMessages={messages}
+              />
+            }
           />
-        )}
+        </Routes>
       </main>
 
       <FeedbackModal
